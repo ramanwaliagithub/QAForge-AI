@@ -44,7 +44,7 @@ ignore = [
 
 [tool.mypy]
 python_version = "3.11"
-files = ["framework", "ai_testgen", "scripts", "rag_app"]
+files = ["framework", "ai_testgen", "scripts", "rag_app", "evals"]
 exclude = ["ai_testgen/generated/"]
 ignore_missing_imports = true
 warn_unused_ignores = true
