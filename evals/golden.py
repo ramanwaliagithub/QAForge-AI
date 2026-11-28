@@ -105,3 +105,37 @@ def load_dataset(path: Path = DATASET) -> list[GoldenItem]:
     if problems:
         raise DatasetError(f"{path.name}: " + "; ".join(problems))
     return items
+
+
+MINIMUMS = {"answerable": 10, "unanswerable": 4, "adversarial": 3}  # v1: enough of each kind that a rate over a category means something
+
+
+def summarize(items: list[GoldenItem]) -> dict[str, dict[str, int]]:
+    """How many items there are per category and per difficulty."""
+    by_category: dict[str, int] = {}
+    by_difficulty: dict[str, int] = {}
+    for item in items:
+        by_category[item.category] = by_category.get(item.category, 0) + 1
+        by_difficulty[item.difficulty] = by_difficulty.get(item.difficulty, 0) + 1
+    return {"category": by_category, "difficulty": by_difficulty}
+
+
+def validate_dataset(items: list[GoldenItem], passage_ids: set[str], minimums: dict[str, int] = MINIMUMS) -> list[str]:
+    """Problems with the dataset as a whole (an empty list means none): sources that name no real passage, passages no question covers,
+    a category too small to give a rate, and no hard item at all.
+    """
+    problems: list[str] = []
+    for item in items:
+        unknown = [s for s in item.expected_sources if s not in passage_ids]
+        if unknown:
+            problems.append(f"{item.id}: expected_sources names passages that do not exist: {unknown}")
+    covered = {s for item in items for s in item.expected_sources}
+    if passage_ids - covered:
+        problems.append(f"no answerable question covers these passages: {sorted(passage_ids - covered)}")
+    counts = summarize(items)["category"]
+    for category, minimum in minimums.items():
+        if counts.get(category, 0) < minimum:
+            problems.append(f"only {counts.get(category, 0)} {category} items, v1 needs at least {minimum}")
+    if not any(item.difficulty == "hard" for item in items):
+        problems.append("no hard item: the dataset cannot tell a good service from a very good one")
+    return problems
