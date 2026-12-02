@@ -1,0 +1,6 @@
+{
+  "dataset": "qa_golden.jsonl",
+  "version": "1.0.0",
+  "items": 20,
+  "sha256": "43fd9757e48f1b687b77b1dbb9d06fd226563b6dab9abd432d8c6262f4759a1d"
+}
