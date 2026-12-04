@@ -17,6 +17,21 @@ from scripts.flags import parse_flags
 ROOT = Path(__file__).resolve().parent.parent
 
 
+def human_truth(rows: list[dict], unfair_fail: set[tuple[str, int]], false_pass: set[tuple[str, int]]) -> dict[tuple[str, int], bool]:
+    """Whether a person judged each answer correct: the checks' verdict, flipped for the answers the hand labels say the checks got wrong."""
+    truth = {}
+    for row in rows:
+        key = (row["item_id"], int(row["run"]))
+        truth[key] = (row["passed"] == "1" and key not in false_pass) or (row["passed"] == "0" and key in unfair_fail)
+    return truth
+
+
+def load_labels(folder: Path) -> tuple[set[tuple[str, int]], set[tuple[str, int]]]:
+    """The (unfair failures, wrong passes) of a run's review.json as sets of (item id, run)."""
+    labels = json.loads((folder / "review.json").read_text())
+    return {(x["item"], x["run"]) for x in labels["unfair_fail"]}, {(x["item"], x["run"]) for x in labels["false_pass"]}
+
+
 def confusion(rows: list[dict], unfair_fail: set[tuple[str, int]], false_pass: set[tuple[str, int]]) -> dict[str, int]:
     """Count the checks' verdicts against the truth: pass and right (TP), pass and wrong (FP), fail and right (FN, an unfair failure), fail and wrong (TN, a real defect caught)."""
     counts = {"pass_and_correct": 0, "pass_but_wrong": 0, "fail_but_correct": 0, "fail_and_wrong": 0}

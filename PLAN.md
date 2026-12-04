@@ -46,6 +46,7 @@ Critical decisions are asked before building and recorded here.
 | 2026-11-26 | Target of Phase 4 and how model-calling tests run (Day 25) | `rag_app/`: FastAPI `/ask`, retrieval over 9 passages written from the live ParaBank pages, llama3.1:8b at temperature 0.7, model client injectable. Tests that call the real model carry the `eval` marker and are **deselected by default** (`pytest -m eval` to run them) | They are slow and cannot repeat exactly, so they must not be part of every run. Added dependency: fastapi (the plan asks for it). The service is deliberately ordinary; the injected defects (not the service) are what the evals are measured against |
 | 2026-12-04 | Golden dataset format and versioning (Day 26) | JSONL items with category, difficulty, source, must-include patterns and source passages; refusal items expect the exact refusal sentence. A manifest (version, count, SHA-256) and changelog, enforced by a test, so a result can say which dataset it ran on. Facts are verified against the live app by tests, and an answerable item without one fails the suite | 20 items (12/4/4) is a smoke test: a perfect score still allows 84% to 100% true rate. v1 is the tuning set; no held-out slice until the set passes about 50 items |
 | 2026-12-04 | What a deterministic check decides (Day 27) | Seven pure checks; an answer passes on schema, length, facts (patterns) and a cited source, a refusal item on the exact refusal sentence. Exact match against the reference is reported but never decides. A run records the dataset version and checksum, and is reviewed by hand against the checks (`evals/review.py`) | Baseline 88/100; 5 of 12 failures were unfair (polite decline, harmless passage dump) and 1 pass was wrong (an invented sentence next to a correct "not"): the case for a judge on Day 28. Dataset not changed after seeing results; candidate fixes go to the changelog for 1.1.0 |
+| 2026-12-04 | How a judge is trusted (Day 28) | Judge = a different model family from the service (enforced in code; qwen2.5:7b); rubric of correctness and faithfulness 1-5, reason first; judged on kappa against hand labels, never accuracy; ten hand scores written before the judge runs; the judge is a second opinion that fills a review queue, not the verdict. Judge model and prompt version are recorded with every result | v1 rubber-stamped (kappa -0.02, 91% accuracy on a 92%-correct set); v2 (restate the answer, list unsupported claims, adjust scores by rules in code) never passes a wrong answer but fails 14 correct ones (kappa 0.47). v2 was designed on the data it is scored on, so optimistic; self-preference, wording and run variance not measured |
 | 2026-10-05 | Remote | `https://github.com/ramanwaliagithub/QAForge-AI.git` | |
 
 ## Open-source stack
@@ -298,10 +299,10 @@ qaforge-ai/
 - Commit: `feat: deterministic eval checks`
 
 ### Day 28: LLM-as-judge
-- [ ] Write a judge prompt with a rubric (1-5 with reasons)
-- [ ] Use a different model as judge than the one being tested
-- [ ] Judge your 20 outputs; manually score 10 and compare
-- [ ] Notes: judge bias and how to reduce it
+- [x] Write a judge prompt with a rubric (1-5 with reasons)
+- [x] Use a different model as judge than the one being tested
+- [x] Judge your 20 outputs; manually score 10 and compare
+- [x] Notes: judge bias and how to reduce it
 - Commit: `feat: llm-as-judge scorer`
 
 ### Day 29: promptfoo basics
