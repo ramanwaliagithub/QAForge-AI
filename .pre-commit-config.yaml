@@ -9,7 +9,7 @@ repos:
         language: system
         types: [python]
       - id: mypy
-        name: mypy (framework, ai_testgen, scripts, rag_app)
+        name: mypy (framework, ai_testgen, scripts, rag_app, evals)
         entry: uv run mypy
         language: system
         types: [python]
