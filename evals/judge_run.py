@@ -1,6 +1,6 @@
 """Judge every answer of a saved run with a second model and write the scores next to the deterministic verdicts and the human truth.
 
-    uv run python -m evals.judge_run [--run=reports/day27/baseline] [--out=reports/day28] [--label=judge]
+    uv run python -m evals.judge_run [--run=reports/day27/baseline] [--out=reports/day28] [--label=judge] [--version=v1|v2]
 
 Needs the judge model (JUDGE_MODEL, default qwen2.5:7b), which must differ from the service model. Reads <run>.jsonl (full responses) and <run>.csv's review labels; writes
 <out>/<label>.csv: one row per answer with correctness, faithfulness, the judge's reasons, whether the deterministic checks passed, and whether a person judged it correct.
@@ -29,7 +29,7 @@ def passages_shown(sources: list[str], by_id: dict[str, Passage]) -> list[Passag
     return [by_id[s] for s in sources if s in by_id]
 
 
-def judge_rows(client: LLMClient, records: list[dict], items: dict[str, GoldenItem], truth: dict[tuple[str, int], bool]) -> list[dict[str, Any]]:
+def judge_rows(client: LLMClient, records: list[dict], items: dict[str, GoldenItem], truth: dict[tuple[str, int], bool], version: str = "v1") -> list[dict[str, Any]]:
     """Judge each saved answer; an answer the judge cannot grade is recorded with empty scores rather than stopping the run."""
     by_id = {p.id: p for p in load_passages()}
     out = []
@@ -38,7 +38,7 @@ def judge_rows(client: LLMClient, records: list[dict], items: dict[str, GoldenIt
         body = record["body"]
         start = time.perf_counter()
         try:
-            judged: Judged | None = judge_answer(client, item, str(body.get("answer", "")), passages_shown(body.get("sources", []), by_id))
+            judged: Judged | None = judge_answer(client, item, str(body.get("answer", "")), passages_shown(body.get("sources", []), by_id), version=version)
         except JudgeError:
             judged = None
         key = (record["item_id"], int(record["run"]))
@@ -57,6 +57,7 @@ def main(argv: list[str]) -> None:
     run = ROOT / flags.get("run", "reports/day27/baseline")
     out = ROOT / flags.get("out", "reports/day28")
     label = flags.get("label", "judge")
+    version = flags.get("version", "v1")
     summary = json.loads(Path(f"{run}-summary.json").read_text())
     judge_model = judge_model_name()
     ensure_different_model(judge_model, summary["model"])
@@ -66,14 +67,14 @@ def main(argv: list[str]) -> None:
     unfair, wrong_pass = load_labels(run.parent)
     truth = human_truth(rows, unfair, wrong_pass)
     items = {i.id: i for i in load_dataset()}
-    results = judge_rows(OllamaClient(model=judge_model), records, items, truth)
+    results = judge_rows(OllamaClient(model=judge_model), records, items, truth, version)
     out.mkdir(parents=True, exist_ok=True)
     with (out / f"{label}.csv").open("w", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=COLUMNS)
         writer.writeheader()
         writer.writerows(results)
     (out / f"{label}-meta.json").write_text(json.dumps({"judge_model": judge_model, "service_model": summary["model"], "dataset_version": summary["dataset_version"],
-                                                          "answers": len(results), "temperature": 0.0}, indent=2) + "\n")
+                                                          "prompt_version": version, "answers": len(results), "temperature": 0.0}, indent=2) + "\n")
 
 
 if __name__ == "__main__":

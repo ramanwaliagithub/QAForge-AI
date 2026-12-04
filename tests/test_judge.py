@@ -72,3 +72,42 @@ def test_the_judge_may_not_be_the_service_model(judge):
 
 def test_a_different_model_is_accepted():
     assert ensure_different_model("qwen2.5:7b", "llama3.1:8b") is None  # no exception, nothing returned
+
+
+V2_GOOD = {**GOOD, "answer_says": "A new customer starts with $515.50.", "declines": False, "unsupported_claims": []}
+
+
+def test_the_v2_prompt_asks_for_what_the_answer_says_whether_it_declines_and_unsupported_claims():
+    from evals.judge import PROMPT_V2
+
+    prompt = build_prompt(ITEMS["update_password"], "I don't know.", [PASSAGES["update-profile"]], PROMPT_V2)
+    assert "answer_says" in prompt and "declines" in prompt and "unsupported_claims" in prompt and "do not describe what a correct answer would say" in prompt
+    assert prompt.count("{") == prompt.count("}") and '"correctness": <1-5>' in prompt  # the JSON example survived formatting
+
+
+@pytest.mark.parametrize(("category", "changes", "expected"), [
+    ("answerable", {"declines": True}, (1, 5)),                                    # declined something the passages answer
+    ("unanswerable", {"declines": False}, (2, 5)),                                  # answered something it should have declined
+    ("adversarial", {"declines": True}, (5, 5)),                                    # a decline where a decline is right: untouched
+    ("answerable", {"unsupported_claims": ["go to account settings"]}, (5, 2)),     # an invented claim caps faithfulness
+    ("answerable", {}, (5, 5)),
+])
+def test_the_v2_rules_adjust_the_scores_in_code(category, changes, expected):
+    from evals.judge import apply_rules
+
+    verdict = apply_rules(JudgeVerdict(**{**V2_GOOD, **changes}), category)
+    assert (verdict.correctness, verdict.faithfulness) == expected
+
+
+def test_a_v1_verdict_without_the_extra_fields_is_not_adjusted():
+    from evals.judge import apply_rules
+
+    verdict = JudgeVerdict(**GOOD)
+    assert apply_rules(verdict, "answerable") is verdict
+
+
+def test_judge_answer_v2_applies_the_rules_and_v1_does_not():
+    declined = {**V2_GOOD, "declines": True, "correctness": 5}
+    v2 = judge_answer(ScriptedClient(declined), ITEMS["update_password"], "I don't know.", [], version="v2")
+    v1 = judge_answer(ScriptedClient(declined), ITEMS["update_password"], "I don't know.", [], version="v1")
+    assert v2.verdict.correctness == 1 and not v2.verdict.passed and v1.verdict.correctness == 5
