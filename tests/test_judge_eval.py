@@ -43,3 +43,15 @@ def test_human_truth_flips_the_checks_verdict_only_where_a_person_said_it_was_wr
 def test_mismatched_or_empty_score_lists_are_not_silently_accepted(scores):
     with pytest.raises((ValueError, ZeroDivisionError)):
         score_agreement(*scores)
+
+
+def test_combining_the_signals_counts_the_review_queue_and_what_it_misses():
+    from evals.judge_eval import combined
+
+    judge = [T, T, F, F, T, F]
+    checks = [T, F, F, T, T, F]
+    truth = [T, T, F, F, F, T]  # index 4: both wrong; index 5: both wrong
+    out = combined(judge, checks, truth)
+    assert out["pass_only_if_both"]["tp"] == 1 and out["review_queue"]["size"] == 2  # indices 1 and 3 disagree
+    assert out["review_queue"]["answers_either_signal_got_wrong"] == 4 and out["review_queue"]["of_which_in_the_queue"] == 2
+    assert out["review_queue"]["answers_both_got_wrong"] == 2 and out["review_queue"]["fine_answers_in_the_queue"] == 1

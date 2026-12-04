@@ -39,6 +39,27 @@
       "n": 20
     }
   },
+  "combined": {
+    "pass_only_if_both": {
+      "n": 100,
+      "tp": 86,
+      "fp": 1,
+      "fn": 6,
+      "tn": 7,
+      "accuracy": 0.93,
+      "precision": 0.989,
+      "recall": 0.935,
+      "kappa": 0.63
+    },
+    "review_queue": {
+      "size": 13,
+      "share_of_answers": 0.13,
+      "answers_either_signal_got_wrong": 14,
+      "of_which_in_the_queue": 13,
+      "answers_both_got_wrong": 1,
+      "fine_answers_in_the_queue": 6
+    }
+  },
   "hard_cases": {
     "n": 13,
     "judge_right": 5,

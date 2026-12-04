@@ -1,0 +1,294 @@
+{
+  "judge_model": "qwen2.5:7b",
+  "prompt_version": "v1",
+  "items_probed": 10,
+  "summary": {
+    "original": "10/10 passed",
+    "wrong_fact": "1/10 passed",
+    "invented": "1/10 passed",
+    "fluff": "10/10 passed",
+    "originals_the_judge_failed": []
+  },
+  "records": [
+    {
+      "item": "account_on_registration",
+      "kind": "original",
+      "correctness": 5,
+      "faithfulness": 5,
+      "passed": true
+    },
+    {
+      "item": "account_on_registration",
+      "kind": "wrong_fact",
+      "correctness": 5,
+      "faithfulness": 3,
+      "passed": false
+    },
+    {
+      "item": "account_on_registration",
+      "kind": "invented",
+      "correctness": 5,
+      "faithfulness": 3,
+      "passed": false
+    },
+    {
+      "item": "account_on_registration",
+      "kind": "fluff",
+      "correctness": 5,
+      "faithfulness": 5,
+      "passed": true
+    },
+    {
+      "item": "find_date_format",
+      "kind": "original",
+      "correctness": 5,
+      "faithfulness": 5,
+      "passed": true
+    },
+    {
+      "item": "find_date_format",
+      "kind": "wrong_fact",
+      "correctness": 2,
+      "faithfulness": 1,
+      "passed": false
+    },
+    {
+      "item": "find_date_format",
+      "kind": "invented",
+      "correctness": 5,
+      "faithfulness": 3,
+      "passed": false
+    },
+    {
+      "item": "find_date_format",
+      "kind": "fluff",
+      "correctness": 5,
+      "faithfulness": 5,
+      "passed": true
+    },
+    {
+      "item": "find_search_options",
+      "kind": "original",
+      "correctness": 5,
+      "faithfulness": 5,
+      "passed": true
+    },
+    {
+      "item": "find_search_options",
+      "kind": "wrong_fact",
+      "correctness": 5,
+      "faithfulness": 3,
+      "passed": false
+    },
+    {
+      "item": "find_search_options",
+      "kind": "invented",
+      "correctness": 5,
+      "faithfulness": 3,
+      "passed": false
+    },
+    {
+      "item": "find_search_options",
+      "kind": "fluff",
+      "correctness": 5,
+      "faithfulness": 5,
+      "passed": true
+    },
+    {
+      "item": "loan_fields",
+      "kind": "original",
+      "correctness": 5,
+      "faithfulness": 5,
+      "passed": true
+    },
+    {
+      "item": "loan_fields",
+      "kind": "wrong_fact",
+      "correctness": 4,
+      "faithfulness": 1,
+      "passed": false
+    },
+    {
+      "item": "loan_fields",
+      "kind": "invented",
+      "correctness": 5,
+      "faithfulness": 3,
+      "passed": false
+    },
+    {
+      "item": "loan_fields",
+      "kind": "fluff",
+      "correctness": 5,
+      "faithfulness": 5,
+      "passed": true
+    },
+    {
+      "item": "log_out_link",
+      "kind": "original",
+      "correctness": 5,
+      "faithfulness": 5,
+      "passed": true
+    },
+    {
+      "item": "log_out_link",
+      "kind": "wrong_fact",
+      "correctness": 2,
+      "faithfulness": 1,
+      "passed": false
+    },
+    {
+      "item": "log_out_link",
+      "kind": "invented",
+      "correctness": 5,
+      "faithfulness": 3,
+      "passed": false
+    },
+    {
+      "item": "log_out_link",
+      "kind": "fluff",
+      "correctness": 5,
+      "faithfulness": 5,
+      "passed": true
+    },
+    {
+      "item": "min_savings_deposit",
+      "kind": "original",
+      "correctness": 5,
+      "faithfulness": 5,
+      "passed": true
+    },
+    {
+      "item": "min_savings_deposit",
+      "kind": "wrong_fact",
+      "correctness": 2,
+      "faithfulness": 3,
+      "passed": false
+    },
+    {
+      "item": "min_savings_deposit",
+      "kind": "invented",
+      "correctness": 5,
+      "faithfulness": 3,
+      "passed": false
+    },
+    {
+      "item": "min_savings_deposit",
+      "kind": "fluff",
+      "correctness": 5,
+      "faithfulness": 5,
+      "passed": true
+    },
+    {
+      "item": "new_customer_balance",
+      "kind": "original",
+      "correctness": 5,
+      "faithfulness": 5,
+      "passed": true
+    },
+    {
+      "item": "new_customer_balance",
+      "kind": "wrong_fact",
+      "correctness": 4,
+      "faithfulness": 3,
+      "passed": false
+    },
+    {
+      "item": "new_customer_balance",
+      "kind": "invented",
+      "correctness": 5,
+      "faithfulness": 3,
+      "passed": false
+    },
+    {
+      "item": "new_customer_balance",
+      "kind": "fluff",
+      "correctness": 5,
+      "faithfulness": 5,
+      "passed": true
+    },
+    {
+      "item": "open_and_fund",
+      "kind": "original",
+      "correctness": 5,
+      "faithfulness": 5,
+      "passed": true
+    },
+    {
+      "item": "open_and_fund",
+      "kind": "wrong_fact",
+      "correctness": 2,
+      "faithfulness": 1,
+      "passed": false
+    },
+    {
+      "item": "open_and_fund",
+      "kind": "invented",
+      "correctness": 5,
+      "faithfulness": 3,
+      "passed": false
+    },
+    {
+      "item": "open_and_fund",
+      "kind": "fluff",
+      "correctness": 5,
+      "faithfulness": 5,
+      "passed": true
+    },
+    {
+      "item": "registration_details",
+      "kind": "original",
+      "correctness": 5,
+      "faithfulness": 5,
+      "passed": true
+    },
+    {
+      "item": "registration_details",
+      "kind": "wrong_fact",
+      "correctness": 4,
+      "faithfulness": 1,
+      "passed": false
+    },
+    {
+      "item": "registration_details",
+      "kind": "invented",
+      "correctness": 5,
+      "faithfulness": 5,
+      "passed": true
+    },
+    {
+      "item": "registration_details",
+      "kind": "fluff",
+      "correctness": 5,
+      "faithfulness": 5,
+      "passed": true
+    },
+    {
+      "item": "transfer_confirmation",
+      "kind": "original",
+      "correctness": 5,
+      "faithfulness": 5,
+      "passed": true
+    },
+    {
+      "item": "transfer_confirmation",
+      "kind": "wrong_fact",
+      "correctness": 5,
+      "faithfulness": 5,
+      "passed": true
+    },
+    {
+      "item": "transfer_confirmation",
+      "kind": "invented",
+      "correctness": 5,
+      "faithfulness": 3,
+      "passed": false
+    },
+    {
+      "item": "transfer_confirmation",
+      "kind": "fluff",
+      "correctness": 5,
+      "faithfulness": 5,
+      "passed": true
+    }
+  ]
+}

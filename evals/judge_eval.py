@@ -46,6 +46,20 @@ def score_agreement(judge: list[int], human: list[int]) -> dict[str, Any]:
     return {"n": len(diffs), "exact": sum(d == 0 for d in diffs), "within_one": sum(d <= 1 for d in diffs), "mean_abs_diff": round(sum(diffs) / len(diffs), 2)}
 
 
+def combined(judge: list[bool], checks: list[bool], truth: list[bool]) -> dict[str, Any]:
+    """Two ways to use both signals: pass only when both pass, and a review queue of every answer on which they disagree (what a person would look at).
+
+    For the queue: how big it is, how many of the answers either signal got wrong land in it, and how many fine answers a person would read for nothing.
+    """
+    both = [j and c for j, c in zip(judge, checks, strict=True)]
+    queue = [i for i, (j, c) in enumerate(zip(judge, checks, strict=True)) if j != c]
+    wrong_somewhere = [i for i in range(len(truth)) if judge[i] != truth[i] or checks[i] != truth[i]]
+    return {"pass_only_if_both": metrics(both, truth), "review_queue": {"size": len(queue), "share_of_answers": round(len(queue) / len(truth), 2),
+            "answers_either_signal_got_wrong": len(wrong_somewhere), "of_which_in_the_queue": len(set(wrong_somewhere) & set(queue)),
+            "answers_both_got_wrong": sum(judge[i] != truth[i] and checks[i] != truth[i] for i in range(len(truth))),
+            "fine_answers_in_the_queue": sum(truth[i] for i in queue)}}
+
+
 def main(argv: list[str]) -> None:
     """Compute the agreement numbers for one judge run and write them."""
     flags, _ = parse_flags(argv, __doc__)
@@ -60,6 +74,7 @@ def main(argv: list[str]) -> None:
         idx = [i for i, r in enumerate(rows) if r["category"] == category]
         result["by_category"][category] = {"judge_accuracy": metrics([judge[i] for i in idx], [truth[i] for i in idx])["accuracy"],
                                            "checks_accuracy": metrics([checks[i] for i in idx], [truth[i] for i in idx])["accuracy"], "n": len(idx)}
+    result["combined"] = combined(judge, checks, truth)
     hard = [i for i, r in enumerate(rows) if checks[i] != truth[i] or not checks[i]]  # every answer the checks failed, plus those they passed wrongly
     result["hard_cases"] = {"n": len(hard), "judge_right": sum(judge[i] == truth[i] for i in hard), "checks_right": sum(checks[i] == truth[i] for i in hard)}
     scores = json.loads((folder / "human_scores.json").read_text())["scores"]
