@@ -48,7 +48,13 @@ def test_summary_counts_by_category_and_difficulty():
     assert summarize(items) == {"category": {"answerable": 2, "unanswerable": 1}, "difficulty": {"easy": 2, "hard": 1}}
 
 
-def test_the_command_reports_an_invalid_file_and_a_missing_dataset_with_status_1(tmp_path, capsys):
+def test_the_command_reports_an_invalid_file_with_status_1(tmp_path, capsys):
     bad = tmp_path / "bad.jsonl"
     bad.write_text("{not json\n")
     assert main([f"--path={bad}"]) == 1 and "INVALID" in capsys.readouterr().out
+
+
+def test_the_command_accepts_the_committed_dataset_and_prints_its_counts(capsys):
+    assert main([]) == 0
+    out = capsys.readouterr().out
+    assert "20 items" in out and "answerable 12" in out and "unanswerable 4" in out and "adversarial 4" in out
