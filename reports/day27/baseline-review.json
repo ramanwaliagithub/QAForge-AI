@@ -1,0 +1,14 @@
+{
+  "answers": 100,
+  "pass_and_correct": 87,
+  "pass_but_wrong": 1,
+  "fail_but_correct": 5,
+  "fail_and_wrong": 7,
+  "share_of_passes_that_were_right": "87/88",
+  "share_of_failures_that_were_fair": "7/12",
+  "answerable_answers_pointing_at_internals": "5/60",
+  "internals_examples": [
+    "account_on_registration",
+    "new_customer_balance"
+  ]
+}
