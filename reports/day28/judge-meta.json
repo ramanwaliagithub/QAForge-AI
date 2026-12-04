@@ -1,0 +1,7 @@
+{
+  "judge_model": "qwen2.5:7b",
+  "service_model": "llama3.1:8b",
+  "dataset_version": "1.0.0",
+  "answers": 100,
+  "temperature": 0.0
+}
