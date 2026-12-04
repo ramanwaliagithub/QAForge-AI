@@ -45,6 +45,7 @@ Critical decisions are asked before building and recorded here.
 | 2026-11-25 | Phase 3 closed (Day 24) | The playbook is `docs/ai-dev-workflow.md`: delegate scaffolding, drafts and proposals; keep what "correct" means, uniqueness, and the decisions; measured checks before reading code. One shared `ScriptedClient` for model-free tests and one flag parser for the scripts; the README diagram is checked by a test | Every claim in the playbook is n=1 to n=3 and one model; its Open questions lists three things not tried. Phase 4 (evals) is where those numbers get a proper design |
 | 2026-11-26 | Target of Phase 4 and how model-calling tests run (Day 25) | `rag_app/`: FastAPI `/ask`, retrieval over 9 passages written from the live ParaBank pages, llama3.1:8b at temperature 0.7, model client injectable. Tests that call the real model carry the `eval` marker and are **deselected by default** (`pytest -m eval` to run them) | They are slow and cannot repeat exactly, so they must not be part of every run. Added dependency: fastapi (the plan asks for it). The service is deliberately ordinary; the injected defects (not the service) are what the evals are measured against |
 | 2026-12-04 | Golden dataset format and versioning (Day 26) | JSONL items with category, difficulty, source, must-include patterns and source passages; refusal items expect the exact refusal sentence. A manifest (version, count, SHA-256) and changelog, enforced by a test, so a result can say which dataset it ran on. Facts are verified against the live app by tests, and an answerable item without one fails the suite | 20 items (12/4/4) is a smoke test: a perfect score still allows 84% to 100% true rate. v1 is the tuning set; no held-out slice until the set passes about 50 items |
+| 2026-12-04 | What a deterministic check decides (Day 27) | Seven pure checks; an answer passes on schema, length, facts (patterns) and a cited source, a refusal item on the exact refusal sentence. Exact match against the reference is reported but never decides. A run records the dataset version and checksum, and is reviewed by hand against the checks (`evals/review.py`) | Baseline 88/100; 5 of 12 failures were unfair (polite decline, harmless passage dump) and 1 pass was wrong (an invented sentence next to a correct "not"): the case for a judge on Day 28. Dataset not changed after seeing results; candidate fixes go to the changelog for 1.1.0 |
 | 2026-10-05 | Remote | `https://github.com/ramanwaliagithub/QAForge-AI.git` | |
 
 ## Open-source stack
@@ -290,10 +291,10 @@ qaforge-ai/
 - Commit: `feat: golden dataset v1`
 
 ### Day 27: Deterministic checks
-- [ ] Implement exact, contains, regex, JSON-schema, and length checks
-- [ ] Run the 20 cases through your service and score them
-- [ ] Output results to CSV
-- [ ] Identify cases where deterministic checks fail unfairly
+- [x] Implement exact, contains, regex, JSON-schema, and length checks
+- [x] Run the 20 cases through your service and score them
+- [x] Output results to CSV
+- [x] Identify cases where deterministic checks fail unfairly
 - Commit: `feat: deterministic eval checks`
 
 ### Day 28: LLM-as-judge
