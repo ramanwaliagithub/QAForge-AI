@@ -1,0 +1,12 @@
+{
+  "name": "qaforge-promptfoo",
+  "private": true,
+  "description": "promptfoo evaluations of the sample help-center assistant (Phase 4). Run with `npm run eval` from this folder.",
+  "scripts": {},
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "promptfoo": "0.127.0"
+  }
+}
