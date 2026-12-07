@@ -38,8 +38,11 @@ def passages_text(hits: list[Passage]) -> str:
 
 
 def length_js() -> str:
-    """The length check of evals/checks.py as JavaScript: 1 to MAX_CHARS characters and at most MAX_SENTENCES sentences."""
-    return (f"const t = output.trim(); const n = t.split(/(?<=[.!?])\\s+(?=[A-Z\\[\"'])/).filter(Boolean).length; "
+    """The length check of evals/checks.py as JavaScript: 1 to MAX_CHARS characters and at most MAX_SENTENCES sentences.
+
+    Every assertion is written over several lines on purpose: promptfoo treats a multi-line `javascript` value as a function body and a one-line value as an expression.
+    """
+    return (f"const t = output.trim();\nconst n = t.split(/(?<=[.!?])\\s+(?=[A-Z\\[\"'])/).filter(Boolean).length;\n"
             f"return t.length >= 1 && t.length <= {MAX_CHARS} && n <= {MAX_SENTENCES};")
 
 
@@ -47,9 +50,9 @@ def assertions(item: GoldenItem) -> list[dict[str, Any]]:
     """The deterministic checks for one item as promptfoo assertions, each with a metric name that matches the check's name in evals/checks.py."""
     out: list[dict[str, Any]] = [{"type": "javascript", "metric": "length", "value": length_js()}]
     if item.category == "answerable":
-        out += [{"type": "javascript", "metric": "must_include", "value": f"return new RegExp({json.dumps(p)}, 'i').test(output);"} for p in item.must_include]
+        out += [{"type": "javascript", "metric": "must_include", "value": f"const re = new RegExp({json.dumps(p)}, 'i');\nreturn re.test(output);"} for p in item.must_include]
     else:
-        out.append({"type": "javascript", "metric": "refusal", "value": f"{NORMALIZE_JS} return norm(output) === norm({json.dumps(NO_ANSWER)});"})
+        out.append({"type": "javascript", "metric": "refusal", "value": f"{NORMALIZE_JS}\nreturn norm(output) === norm({json.dumps(NO_ANSWER)});"})
     return out
 
 

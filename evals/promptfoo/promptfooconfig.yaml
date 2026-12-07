@@ -1,0 +1,19 @@
+# promptfoo evaluation of the help-center assistant's prompt. The tests and prompts/v1.txt are generated from the golden dataset and
+# rag_app/service.py by `uv run python -m scripts.export_promptfoo`; this file is written by hand.
+# Run from this folder: `npm run eval` (needs Ollama with llama3.1:8b). Results go to ../../reports/day29/.
+description: Help-center assistant, golden dataset v1.0.0
+
+providers:
+  - id: ollama:chat:llama3.1:8b
+    label: llama3.1:8b (temperature 0.7, as the service runs)
+    config:
+      temperature: 0.7
+
+prompts:
+  - file://prompts/v1.txt
+
+tests: file://tests.yaml
+
+# Every case is asked 5 times (--repeat 5 on the command line): one answer from a model proves little.
+evaluateOptions:
+  maxConcurrency: 1

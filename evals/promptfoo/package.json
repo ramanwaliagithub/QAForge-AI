@@ -2,7 +2,9 @@
   "name": "qaforge-promptfoo",
   "private": true,
   "description": "promptfoo evaluations of the sample help-center assistant (Phase 4). Run with `npm run eval` from this folder.",
-  "scripts": {},
+  "scripts": {
+    "eval": "PROMPTFOO_DISABLE_TELEMETRY=1 PROMPTFOO_DISABLE_UPDATE=1 promptfoo eval -c promptfooconfig.yaml --no-cache --repeat 5"
+  },
   "engines": {
     "node": ">=20"
   },

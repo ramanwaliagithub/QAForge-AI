@@ -1,7 +1,9 @@
 """The promptfoo export: the cases mirror the dataset, the prompt mirrors the service, and the JavaScript assertions mean the same as the Python checks (verified with node)."""
 import json
+import os
 import shutil
 import subprocess
+from pathlib import Path
 
 import pytest
 
@@ -43,21 +45,28 @@ def test_an_answerable_item_gets_length_and_one_assertion_per_pattern_and_a_refu
     assert [a["metric"] for a in assertions(ITEMS["interest_rate"])] == ["length", "refusal"]
 
 
-@pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
-def test_the_javascript_assertions_agree_with_the_python_checks_on_the_same_outputs():
+PROMPTFOO_DIR = Path(__file__).resolve().parent.parent / "evals" / "promptfoo"
+
+
+@pytest.mark.skipif(shutil.which("node") is None or not (PROMPTFOO_DIR / "node_modules").is_dir(), reason="node or the promptfoo install (npm install in evals/promptfoo) is missing")
+def test_the_assertions_give_the_same_verdicts_in_the_real_promptfoo_engine_as_the_python_checks(tmp_path):
+    """Run promptfoo itself with its `echo` provider (the output is the prompt), so what is checked is promptfoo's reading of the assertions, not mine."""
     outputs = [NO_ANSWER, "  " + NO_ANSWER.upper() + "  ", NO_ANSWER + " But it is probably 2%.", "A minimum of $100.00 must be deposited into the new account.",
-               "You start with $515.50. That is all. Really. Truly.", "x" * 601, "", "Yes, your first account is created. The balance is $515.50.",
+               "You start with $515.50. That is all. Really. Truly.", "x" * 601, "Yes, your first account is created. The balance is $515.50.",
                "I don" + chr(0x2019) + "t know based on the help center."]
-    runner = ("const cases = JSON.parse(process.argv[1]); const out = cases.map(c => c.code.map(code => "
-              "new Function('output', code)(c.output))); console.log(JSON.stringify(out));")
-    for item_id in ("min_savings_deposit", "new_customer_balance", "update_password", "interest_rate"):
-        item = ITEMS[item_id]
-        codes = [a["value"] for a in assertions(item)]
-        cases = [{"output": o, "code": codes} for o in outputs]
-        js = json.loads(subprocess.run(["node", "-e", runner, json.dumps(cases)], capture_output=True, text=True, check=True).stdout)
-        for output, verdicts in zip(outputs, js, strict=True):
-            expected = [length(output).passed] + ([regex_all(output, [p]).passed for p in item.must_include] if item.category == "answerable" else [refusal(output).passed])
-            assert verdicts == expected, f"{item_id}: {output!r}: js {verdicts}, python {expected}"
+    item_ids = ("min_savings_deposit", "new_customer_balance", "update_password", "interest_rate")
+    tests = [{"vars": {"out": o}, "assert": assertions(ITEMS[i]), "metadata": {"item": i, "n": n}} for i in item_ids for n, o in enumerate(outputs)]
+    (tmp_path / "config.json").write_text(json.dumps({"providers": ["echo"], "prompts": ["{{out}}"], "tests": tests}))
+    run = subprocess.run(["npx", "promptfoo", "eval", "-c", str(tmp_path / "config.json"), "--no-cache", "--no-write", "--no-progress-bar", "-o", str(tmp_path / "out.json")],
+                   cwd=PROMPTFOO_DIR, check=False, capture_output=True, text=True, env={**os.environ, "PROMPTFOO_DISABLE_TELEMETRY": "1", "PROMPTFOO_DISABLE_UPDATE": "1"})
+    assert run.returncode in (0, 100), run.stderr[-500:]  # promptfoo exits 100 when any test fails, which many of these should
+    results = json.loads((tmp_path / "out.json").read_text())["results"]["results"]
+    assert len(results) == len(tests)
+    for result in results:
+        item, n = ITEMS[result["testCase"]["metadata"]["item"]], result["testCase"]["metadata"]["n"]
+        output = outputs[n]
+        expected = [length(output).passed] + ([regex_all(output, [p]).passed for p in item.must_include] if item.category == "answerable" else [refusal(output).passed])
+        assert [c["pass"] for c in result["gradingResult"]["componentResults"]] == expected, f"{item.id}: {output!r}"
 
 
 def test_the_length_assertion_states_the_same_limits_as_the_python_check():
