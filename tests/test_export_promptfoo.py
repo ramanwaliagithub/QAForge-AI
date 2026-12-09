@@ -11,7 +11,7 @@ from evals.checks import length, refusal, regex_all
 from evals.golden import load_dataset
 from rag_app.knowledge_base import load_passages
 from rag_app.service import NO_ANSWER, PROMPT
-from scripts.export_promptfoo import assertions, build_tests, length_js, passages_text, prompt_template
+from scripts.export_promptfoo import YES_NO_RULE, assertions, build_tests, length_js, passages_text, prompt_template, prompt_template_v2
 
 ITEMS = {i.id: i for i in load_dataset()}
 PASSAGES = {p.id: p for p in load_passages()}
@@ -84,3 +84,15 @@ def test_the_committed_export_is_up_to_date_with_the_dataset_and_the_service():
     assert [(t["metadata"]["item_id"], t["vars"]["question"]) for t in committed] == [(i.id, i.question) for i in ITEMS.values()]
     assert [t["assert"] for t in committed] == [assertions(i) for i in ITEMS.values()]
     assert (folder / "prompts" / "v1.txt").read_text() == prompt_template()
+
+
+def test_prompt_v2_is_v1_with_exactly_one_rule_added_before_the_length_instruction():
+    v1, v2 = prompt_template(), prompt_template_v2()
+    assert v2 != v1 and v2.replace(YES_NO_RULE, "", 1) == v1
+    assert v2.index(YES_NO_RULE) < v2.index("Keep the answer to one to three sentences.") and "{{passages}}" in v2 and "{{question}}" in v2
+
+
+def test_the_committed_prompts_are_the_generated_ones():
+    from scripts.export_promptfoo import ROOT
+
+    assert (ROOT / "evals" / "promptfoo" / "prompts" / "v2.txt").read_text() == prompt_template_v2()

@@ -3,7 +3,7 @@
     uv run python -m scripts.export_promptfoo [--out=evals/promptfoo]
 
 tests.yaml: one case per golden item, with the question, the three passages the service's retrieval returns for it, and the deterministic checks of evals/checks.py written as
-promptfoo assertions (facts, length, and for refusal items the exact refusal sentence). prompts/v1.txt: the service's own prompt template, so it cannot drift from rag_app/service.py.
+promptfoo assertions (facts, length, and for refusal items the exact refusal sentence). prompts/v1.txt: the service's own prompt template, so it cannot drift from rag_app/service.py; prompts/v2.txt: v1 plus one rule (YES_NO_RULE).
 Needs the embedding model for retrieval. Both files are generated: edit the dataset or the service, then run this again.
 """
 import json
@@ -30,6 +30,16 @@ NORMALIZE_JS = ("const norm = s => s.replace(/[\\u2018\\u2019]/g, \"'\").replace
 def prompt_template() -> str:
     """The service's prompt as a promptfoo (Nunjucks) template: the refusal sentence filled in, `{passages}` and `{question}` as `{{passages}}` and `{{question}}`."""
     return PROMPT.replace("{no_answer}", NO_ANSWER).replace("{passages}", "{{passages}}").replace("{question}", "{{question}}") + "\n"
+
+
+YES_NO_RULE = ("If the question asks whether something is possible, allowed or required, answer Yes or No first and then give the reason from the passages; "
+               "a passage that says something is not possible, or that it is required, answers such a question.\n")
+
+
+def prompt_template_v2() -> str:
+    """Prompt v2: v1 plus one rule aimed at the false refusals of Day 27 (the service said 'I don't know' to yes/no questions whose answer is no). The rule is general on purpose: it names no fact from the dataset. Nothing else differs."""
+    marker = "Keep the answer to one to three sentences."
+    return prompt_template().replace(marker, YES_NO_RULE + marker, 1)
 
 
 def passages_text(hits: list[Passage]) -> str:
@@ -71,13 +81,14 @@ def retriever(client: LLMClient) -> Any:
 
 
 def main(argv: list[str]) -> None:
-    """Write tests.yaml and prompts/v1.txt into the output folder."""
+    """Write tests.yaml, prompts/v1.txt and prompts/v2.txt into the output folder."""
     flags, _ = parse_flags(argv, __doc__)
     out = ROOT / flags.get("out", "evals/promptfoo")
     (out / "prompts").mkdir(parents=True, exist_ok=True)
     tests = build_tests(load_dataset(), retriever(get_client()))
     (out / "tests.yaml").write_text(HEADER + yaml.safe_dump(tests, sort_keys=False, width=200, allow_unicode=True))
     (out / "prompts" / "v1.txt").write_text(prompt_template())
+    (out / "prompts" / "v2.txt").write_text(prompt_template_v2())
     print(f"wrote {len(tests)} tests and prompts/v1.txt to {out}")
 
 

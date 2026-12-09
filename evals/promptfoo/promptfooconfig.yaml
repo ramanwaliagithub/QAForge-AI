@@ -11,6 +11,7 @@ providers:
 
 prompts:
   - file://prompts/v1.txt
+  - file://prompts/v2.txt
 
 tests: file://tests.yaml
 
