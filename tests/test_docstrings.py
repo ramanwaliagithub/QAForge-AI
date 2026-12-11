@@ -15,7 +15,7 @@ MIN_LINES = 8
 def _sources():
     files = [ROOT / "conftest.py"]
     for folder in ("framework", "ai_testgen", "scripts", "rag_app", "evals"):
-        files += sorted((ROOT / folder).rglob("*.py"))
+        files += sorted(p for p in (ROOT / folder).rglob("*.py") if "node_modules" not in p.parts)  # third-party code is not ours to document
     return [f for f in files if not SKIP_PARTS & set(f.parts) and not any(p.startswith("samples") for p in f.parts)]
 
 

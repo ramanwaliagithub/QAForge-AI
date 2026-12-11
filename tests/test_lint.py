@@ -23,7 +23,7 @@ class _Collect:
 @pytest.mark.parametrize("folder", FOLDERS)
 def test_pyflakes_is_clean(folder):
     out = _Collect()
-    files = sorted((ROOT / folder).rglob("*.py"))
+    files = sorted(p for p in (ROOT / folder).rglob("*.py") if "node_modules" not in p.parts)  # third-party code (promptfoo ships some Python) is not ours to lint
     for path in files:
         check(path.read_text(), str(path.relative_to(ROOT)), Reporter(out, out))
     assert not [line for line in out.lines if line], "\n".join(line for line in out.lines if line)
