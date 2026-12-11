@@ -1,5 +1,6 @@
 """The DeepEval judge wrapper with a scripted model: structured output is validated and retried, and the guard against self-judging holds."""
 import asyncio
+from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 from pydantic import BaseModel
@@ -39,7 +40,10 @@ def test_a_judge_that_never_fits_the_schema_ends_in_a_clear_error():
 
 
 def test_the_async_path_gives_the_same_answer():
-    out = asyncio.run(OllamaJudge(ScriptedClient({"verdict": "ok"}), name="judge-x").a_generate("p", schema=Verdict))
+    """Run in a worker thread with its own event loop: a Playwright test earlier in the same process can leave a loop running in the main thread."""
+    judge = OllamaJudge(ScriptedClient({"verdict": "ok"}), name="judge-x")
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        out = pool.submit(lambda: asyncio.run(judge.a_generate("p", schema=Verdict))).result()
     assert out.verdict == "ok"
 
 
