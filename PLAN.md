@@ -48,6 +48,7 @@ Critical decisions are asked before building and recorded here.
 | 2026-12-04 | What a deterministic check decides (Day 27) | Seven pure checks; an answer passes on schema, length, facts (patterns) and a cited source, a refusal item on the exact refusal sentence. Exact match against the reference is reported but never decides. A run records the dataset version and checksum, and is reviewed by hand against the checks (`evals/review.py`) | Baseline 88/100; 5 of 12 failures were unfair (polite decline, harmless passage dump) and 1 pass was wrong (an invented sentence next to a correct "not"): the case for a judge on Day 28. Dataset not changed after seeing results; candidate fixes go to the changelog for 1.1.0 |
 | 2026-12-04 | How a judge is trusted (Day 28) | Judge = a different model family from the service (enforced in code; qwen2.5:7b); rubric of correctness and faithfulness 1-5, reason first; judged on kappa against hand labels, never accuracy; ten hand scores written before the judge runs; the judge is a second opinion that fills a review queue, not the verdict. Judge model and prompt version are recorded with every result | v1 rubber-stamped (kappa -0.02, 91% accuracy on a 92%-correct set); v2 (restate the answer, list unsupported claims, adjust scores by rules in code) never passes a wrong answer but fails 14 correct ones (kappa 0.47). v2 was designed on the data it is scored on, so optimistic; self-preference, wording and run variance not measured |
 | 2026-12-11 | promptfoo next to my own runner (Day 29) | promptfoo 0.127.0 pinned in `evals/promptfoo/`; its test cases and v1 prompt are generated from the golden dataset and the service so they cannot drift, and its assertions are verified equal to the Python checks by running promptfoo itself. Use: promptfoo to compare prompts and models, `evals.run` to judge the service | 0 disagreements on 200 outputs. Prompt v2 (one general yes/no rule) 94/100 against 87/100 for v1, but overall p = 0.15 and v2 was designed on this same data: a hypothesis for Day 34, not a result. Costs: Node plus 666 MB of dependencies, and every check exists twice |
+| 2026-12-11 | What DeepEval is used for here (Day 30) | DeepEval 4.3.7 with the local qwen2.5:7b through a schema-validating wrapper; metrics inside pytest behind the `eval` marker. `AnswerRelevancy` is used only as a detector of answers that dodge and decides only for answerable items; `GEval` verdicts are never used alone | AnswerRelevancy kappa 0.80 on the answerable answers, but only because the defects in this data are refusals: it passes 10/10 wrong facts. GEval kappa 0.46 and 4/10 wrong facts passed. DeepEval costs 6 s per answer against about 1 s for my judge |
 | 2026-10-05 | Remote | `https://github.com/ramanwaliagithub/QAForge-AI.git` | |
 
 ## Open-source stack
@@ -314,10 +315,10 @@ qaforge-ai/
 - Commit: `feat: promptfoo config and first eval`
 
 ### Day 30: DeepEval basics
-- [ ] Install DeepEval, configure a local model as the judge
-- [ ] Write pytest-style tests with `AnswerRelevancy` and `GEval`
-- [ ] Run them inside pytest
-- [ ] Compare scores with your Day 28 judge
+- [x] Install DeepEval, configure a local model as the judge
+- [x] Write pytest-style tests with `AnswerRelevancy` and `GEval`
+- [x] Run them inside pytest
+- [x] Compare scores with your Day 28 judge
 - Commit: `feat: deepeval pytest integration`
 
 ### Day 31: Hallucination and faithfulness

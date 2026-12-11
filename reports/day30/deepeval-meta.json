@@ -1,0 +1,7 @@
+{
+  "judge_model": "qwen2.5:7b",
+  "service_model": "llama3.1:8b",
+  "answers": 100,
+  "threshold": 0.5,
+  "compared_with": "reports/day28/judge-v2.csv"
+}
