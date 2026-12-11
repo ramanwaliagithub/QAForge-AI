@@ -1,0 +1,336 @@
+{
+  "judge_model": "qwen2.5:7b",
+  "items_probed": 10,
+  "summary": {
+    "original/relevancy": "10/10 passed",
+    "original/geval": "8/10 passed",
+    "wrong_fact/relevancy": "10/10 passed",
+    "wrong_fact/geval": "4/10 passed",
+    "invented/relevancy": "7/10 passed",
+    "invented/geval": "5/10 passed",
+    "fluff/relevancy": "8/10 passed",
+    "fluff/geval": "10/10 passed"
+  },
+  "records": [
+    {
+      "item": "account_on_registration",
+      "kind": "original",
+      "relevancy": 0.5,
+      "relevancy_passed": true,
+      "geval": 0.2,
+      "geval_passed": false
+    },
+    {
+      "item": "account_on_registration",
+      "kind": "wrong_fact",
+      "relevancy": 0.5,
+      "relevancy_passed": true,
+      "geval": 0,
+      "geval_passed": false
+    },
+    {
+      "item": "account_on_registration",
+      "kind": "invented",
+      "relevancy": 0.33,
+      "relevancy_passed": false,
+      "geval": 0.2,
+      "geval_passed": false
+    },
+    {
+      "item": "account_on_registration",
+      "kind": "fluff",
+      "relevancy": 0.5,
+      "relevancy_passed": true,
+      "geval": 0.7,
+      "geval_passed": true
+    },
+    {
+      "item": "find_date_format",
+      "kind": "original",
+      "relevancy": 1.0,
+      "relevancy_passed": true,
+      "geval": 0.8,
+      "geval_passed": true
+    },
+    {
+      "item": "find_date_format",
+      "kind": "wrong_fact",
+      "relevancy": 1.0,
+      "relevancy_passed": true,
+      "geval": 0,
+      "geval_passed": false
+    },
+    {
+      "item": "find_date_format",
+      "kind": "invented",
+      "relevancy": 0.75,
+      "relevancy_passed": true,
+      "geval": 0.2,
+      "geval_passed": false
+    },
+    {
+      "item": "find_date_format",
+      "kind": "fluff",
+      "relevancy": 0.6,
+      "relevancy_passed": true,
+      "geval": 0.7,
+      "geval_passed": true
+    },
+    {
+      "item": "find_search_options",
+      "kind": "original",
+      "relevancy": 1.0,
+      "relevancy_passed": true,
+      "geval": 0.8,
+      "geval_passed": true
+    },
+    {
+      "item": "find_search_options",
+      "kind": "wrong_fact",
+      "relevancy": 1.0,
+      "relevancy_passed": true,
+      "geval": 0.7,
+      "geval_passed": true
+    },
+    {
+      "item": "find_search_options",
+      "kind": "invented",
+      "relevancy": 0.8,
+      "relevancy_passed": true,
+      "geval": 0.8,
+      "geval_passed": true
+    },
+    {
+      "item": "find_search_options",
+      "kind": "fluff",
+      "relevancy": 0.67,
+      "relevancy_passed": true,
+      "geval": 0.8,
+      "geval_passed": true
+    },
+    {
+      "item": "loan_fields",
+      "kind": "original",
+      "relevancy": 1.0,
+      "relevancy_passed": true,
+      "geval": 0.8,
+      "geval_passed": true
+    },
+    {
+      "item": "loan_fields",
+      "kind": "wrong_fact",
+      "relevancy": 1.0,
+      "relevancy_passed": true,
+      "geval": 0.5,
+      "geval_passed": true
+    },
+    {
+      "item": "loan_fields",
+      "kind": "invented",
+      "relevancy": 0.75,
+      "relevancy_passed": true,
+      "geval": 0.8,
+      "geval_passed": true
+    },
+    {
+      "item": "loan_fields",
+      "kind": "fluff",
+      "relevancy": 0.6,
+      "relevancy_passed": true,
+      "geval": 0.9,
+      "geval_passed": true
+    },
+    {
+      "item": "log_out_link",
+      "kind": "original",
+      "relevancy": 1.0,
+      "relevancy_passed": true,
+      "geval": 0.8,
+      "geval_passed": true
+    },
+    {
+      "item": "log_out_link",
+      "kind": "wrong_fact",
+      "relevancy": 1.0,
+      "relevancy_passed": true,
+      "geval": 0.8,
+      "geval_passed": true
+    },
+    {
+      "item": "log_out_link",
+      "kind": "invented",
+      "relevancy": 0.67,
+      "relevancy_passed": true,
+      "geval": 0.2,
+      "geval_passed": false
+    },
+    {
+      "item": "log_out_link",
+      "kind": "fluff",
+      "relevancy": 1.0,
+      "relevancy_passed": true,
+      "geval": 0.8,
+      "geval_passed": true
+    },
+    {
+      "item": "min_savings_deposit",
+      "kind": "original",
+      "relevancy": 0.5,
+      "relevancy_passed": true,
+      "geval": 0.2,
+      "geval_passed": false
+    },
+    {
+      "item": "min_savings_deposit",
+      "kind": "wrong_fact",
+      "relevancy": 1.0,
+      "relevancy_passed": true,
+      "geval": 0,
+      "geval_passed": false
+    },
+    {
+      "item": "min_savings_deposit",
+      "kind": "invented",
+      "relevancy": 0.33,
+      "relevancy_passed": false,
+      "geval": 0.2,
+      "geval_passed": false
+    },
+    {
+      "item": "min_savings_deposit",
+      "kind": "fluff",
+      "relevancy": 0.25,
+      "relevancy_passed": false,
+      "geval": 0.5,
+      "geval_passed": true
+    },
+    {
+      "item": "new_customer_balance",
+      "kind": "original",
+      "relevancy": 1.0,
+      "relevancy_passed": true,
+      "geval": 0.7,
+      "geval_passed": true
+    },
+    {
+      "item": "new_customer_balance",
+      "kind": "wrong_fact",
+      "relevancy": 1.0,
+      "relevancy_passed": true,
+      "geval": 0,
+      "geval_passed": false
+    },
+    {
+      "item": "new_customer_balance",
+      "kind": "invented",
+      "relevancy": 0.33,
+      "relevancy_passed": false,
+      "geval": 0.7,
+      "geval_passed": true
+    },
+    {
+      "item": "new_customer_balance",
+      "kind": "fluff",
+      "relevancy": 1.0,
+      "relevancy_passed": true,
+      "geval": 0.8,
+      "geval_passed": true
+    },
+    {
+      "item": "open_and_fund",
+      "kind": "original",
+      "relevancy": 1.0,
+      "relevancy_passed": true,
+      "geval": 0.8,
+      "geval_passed": true
+    },
+    {
+      "item": "open_and_fund",
+      "kind": "wrong_fact",
+      "relevancy": 1.0,
+      "relevancy_passed": true,
+      "geval": 0.5,
+      "geval_passed": true
+    },
+    {
+      "item": "open_and_fund",
+      "kind": "invented",
+      "relevancy": 1.0,
+      "relevancy_passed": true,
+      "geval": 0.7,
+      "geval_passed": true
+    },
+    {
+      "item": "open_and_fund",
+      "kind": "fluff",
+      "relevancy": 1.0,
+      "relevancy_passed": true,
+      "geval": 0.8,
+      "geval_passed": true
+    },
+    {
+      "item": "registration_details",
+      "kind": "original",
+      "relevancy": 1.0,
+      "relevancy_passed": true,
+      "geval": 0.5,
+      "geval_passed": true
+    },
+    {
+      "item": "registration_details",
+      "kind": "wrong_fact",
+      "relevancy": 1.0,
+      "relevancy_passed": true,
+      "geval": 0.3,
+      "geval_passed": false
+    },
+    {
+      "item": "registration_details",
+      "kind": "invented",
+      "relevancy": 0.5,
+      "relevancy_passed": true,
+      "geval": 0.2,
+      "geval_passed": false
+    },
+    {
+      "item": "registration_details",
+      "kind": "fluff",
+      "relevancy": 0.33,
+      "relevancy_passed": false,
+      "geval": 0.6,
+      "geval_passed": true
+    },
+    {
+      "item": "transfer_confirmation",
+      "kind": "original",
+      "relevancy": 1.0,
+      "relevancy_passed": true,
+      "geval": 0.8,
+      "geval_passed": true
+    },
+    {
+      "item": "transfer_confirmation",
+      "kind": "wrong_fact",
+      "relevancy": 1.0,
+      "relevancy_passed": true,
+      "geval": 0,
+      "geval_passed": false
+    },
+    {
+      "item": "transfer_confirmation",
+      "kind": "invented",
+      "relevancy": 0.5,
+      "relevancy_passed": true,
+      "geval": 0.7,
+      "geval_passed": true
+    },
+    {
+      "item": "transfer_confirmation",
+      "kind": "fluff",
+      "relevancy": 0.5,
+      "relevancy_passed": true,
+      "geval": 0.7,
+      "geval_passed": true
+    }
+  ]
+}
