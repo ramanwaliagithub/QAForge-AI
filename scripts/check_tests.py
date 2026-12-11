@@ -115,7 +115,7 @@ def _files(targets: list[str]) -> list[Path]:
     for target in targets:
         path = Path(target)
         path = path if path.is_absolute() else ROOT / path
-        paths += sorted(path.rglob("*.py")) if path.is_dir() else [path]
+        paths += sorted(p for p in path.rglob("*.py") if "node_modules" not in p.parts) if path.is_dir() else [path]
     skipped = tuple(str(ROOT / folder) for folder in EXCLUDED)
     return [p for p in paths if p.suffix == ".py" and "__pycache__" not in p.parts and not str(p).startswith(skipped)]
 

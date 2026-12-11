@@ -47,6 +47,7 @@ Critical decisions are asked before building and recorded here.
 | 2026-12-04 | Golden dataset format and versioning (Day 26) | JSONL items with category, difficulty, source, must-include patterns and source passages; refusal items expect the exact refusal sentence. A manifest (version, count, SHA-256) and changelog, enforced by a test, so a result can say which dataset it ran on. Facts are verified against the live app by tests, and an answerable item without one fails the suite | 20 items (12/4/4) is a smoke test: a perfect score still allows 84% to 100% true rate. v1 is the tuning set; no held-out slice until the set passes about 50 items |
 | 2026-12-04 | What a deterministic check decides (Day 27) | Seven pure checks; an answer passes on schema, length, facts (patterns) and a cited source, a refusal item on the exact refusal sentence. Exact match against the reference is reported but never decides. A run records the dataset version and checksum, and is reviewed by hand against the checks (`evals/review.py`) | Baseline 88/100; 5 of 12 failures were unfair (polite decline, harmless passage dump) and 1 pass was wrong (an invented sentence next to a correct "not"): the case for a judge on Day 28. Dataset not changed after seeing results; candidate fixes go to the changelog for 1.1.0 |
 | 2026-12-04 | How a judge is trusted (Day 28) | Judge = a different model family from the service (enforced in code; qwen2.5:7b); rubric of correctness and faithfulness 1-5, reason first; judged on kappa against hand labels, never accuracy; ten hand scores written before the judge runs; the judge is a second opinion that fills a review queue, not the verdict. Judge model and prompt version are recorded with every result | v1 rubber-stamped (kappa -0.02, 91% accuracy on a 92%-correct set); v2 (restate the answer, list unsupported claims, adjust scores by rules in code) never passes a wrong answer but fails 14 correct ones (kappa 0.47). v2 was designed on the data it is scored on, so optimistic; self-preference, wording and run variance not measured |
+| 2026-12-11 | promptfoo next to my own runner (Day 29) | promptfoo 0.127.0 pinned in `evals/promptfoo/`; its test cases and v1 prompt are generated from the golden dataset and the service so they cannot drift, and its assertions are verified equal to the Python checks by running promptfoo itself. Use: promptfoo to compare prompts and models, `evals.run` to judge the service | 0 disagreements on 200 outputs. Prompt v2 (one general yes/no rule) 94/100 against 87/100 for v1, but overall p = 0.15 and v2 was designed on this same data: a hypothesis for Day 34, not a result. Costs: Node plus 666 MB of dependencies, and every check exists twice |
 | 2026-10-05 | Remote | `https://github.com/ramanwaliagithub/QAForge-AI.git` | |
 
 ## Open-source stack
@@ -306,10 +307,10 @@ qaforge-ai/
 - Commit: `feat: llm-as-judge scorer`
 
 ### Day 29: promptfoo basics
-- [ ] Install promptfoo, create `promptfooconfig.yaml`
-- [ ] Define providers (Ollama), prompts, and test cases with assertions
-- [ ] Run `promptfoo eval` and open the viewer
-- [ ] Compare two prompt versions side by side
+- [x] Install promptfoo, create `promptfooconfig.yaml`
+- [x] Define providers (Ollama), prompts, and test cases with assertions
+- [x] Run `promptfoo eval` and open the viewer
+- [x] Compare two prompt versions side by side
 - Commit: `feat: promptfoo config and first eval`
 
 ### Day 30: DeepEval basics
