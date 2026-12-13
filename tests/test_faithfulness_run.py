@@ -45,3 +45,10 @@ def test_the_summary_counts_passes_per_kind_and_lists_unstable_cases():
     answers = run_cases(client, [CASES["t_savings_interest"], CASES["g_min_deposit"]], repeats=5)
     summary = summarize(answers)
     assert summary["by_kind"] == {"trap": "5/5", "grounded": "3/5"} and summary["cases_below_all_runs"] == {"g_min_deposit": "3/5"}
+
+
+def test_the_loose_prompt_has_no_only_rule_and_no_refusal_instruction():
+    from scripts.llm_service_mutants import LOOSE_PROMPT
+
+    text = prompt_for(CASES["t_savings_interest"], LOOSE_PROMPT)
+    assert "ONLY" not in text and NO_ANSWER not in text and "if they help" in text and "[open-account]" in text

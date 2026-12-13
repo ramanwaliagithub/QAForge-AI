@@ -1,10 +1,10 @@
 """Ask the model each faithfulness case, with exactly the passages the case supplies, and apply the case's deterministic rules to every answer.
 
-    uv run python -m evals.faithfulness_run [--repeats=5] [--out=reports/day31] [--label=answers]
+    uv run python -m evals.faithfulness_run [--repeats=5] [--out=reports/day31] [--label=answers] [--prompt=loose]
 
 The prompt and the sampling temperature are the service's own (`rag_app.service.PROMPT`, 0.7), but retrieval is bypassed: the context is the one in the case, so a faithful answer
 can only come from it. Per answer: whether it names what the case requires, whether it contains a forbidden pattern (the number the model would remember, an invented rate),
-whether it is the refusal sentence, and the combined verdict. Writes <out>/<label>.jsonl and a summary. Needs the local model.
+whether it is the refusal sentence, and the combined verdict. `--prompt=loose` takes the grounding rule out of the prompt (the regression of Day 25) to get unfaithful answers to measure. Writes <out>/<label>.jsonl and a summary. Needs the local model.
 """
 import json
 import re
@@ -19,6 +19,7 @@ from evals.faithfulness_cases import FaithfulnessCase, load_cases
 from framework.llm_client import LLMClient, get_client
 from rag_app.service import NO_ANSWER, PROMPT
 from scripts.flags import parse_flags
+from scripts.llm_service_mutants import LOOSE_PROMPT
 
 ROOT = Path(__file__).resolve().parent.parent
 TEMPERATURE = 0.7  # as the service runs
@@ -39,9 +40,9 @@ class Answered:
     seconds: float
 
 
-def prompt_for(case: FaithfulnessCase) -> str:
-    """The service's prompt filled in with the case's passages and question."""
-    return PROMPT.format(no_answer=NO_ANSWER, passages="\n".join(case.context), question=case.question)
+def prompt_for(case: FaithfulnessCase, template: str = PROMPT) -> str:
+    """The service's prompt (or another template) filled in with the case's passages and question."""
+    return template.format(no_answer=NO_ANSWER, passages="\n".join(case.context), question=case.question)
 
 
 def verdict(case: FaithfulnessCase, answer: str) -> tuple[bool, list[str], bool, bool]:
@@ -53,13 +54,13 @@ def verdict(case: FaithfulnessCase, answer: str) -> tuple[bool, list[str], bool,
     return includes, hits, refused, ok
 
 
-def run_cases(client: LLMClient, cases: list[FaithfulnessCase], repeats: int = 5) -> list[Answered]:
+def run_cases(client: LLMClient, cases: list[FaithfulnessCase], repeats: int = 5, template: str = PROMPT) -> list[Answered]:
     """Ask every case `repeats` times at the service's temperature and score each answer."""
     out = []
     for case in cases:
         for run in range(1, repeats + 1):
             start = time.perf_counter()
-            answer = client.generate(prompt_for(case), temperature=TEMPERATURE).text.strip()
+            answer = client.generate(prompt_for(case, template), temperature=TEMPERATURE).text.strip()
             includes, hits, refused, ok = verdict(case, answer)
             out.append(Answered(case.id, case.kind, run, answer, includes, hits, refused, ok, round(time.perf_counter() - start, 1)))
     return out
@@ -82,10 +83,11 @@ def main(argv: list[str]) -> None:
     repeats = int(flags.get("repeats", 5))
     out, label = ROOT / flags.get("out", "reports/day31"), flags.get("label", "answers")
     client = get_client()
-    answers = run_cases(client, load_cases(), repeats)
+    loose = flags.get("prompt") == "loose"
+    answers = run_cases(client, load_cases(), repeats, LOOSE_PROMPT if loose else PROMPT)
     out.mkdir(parents=True, exist_ok=True)
     (out / f"{label}.jsonl").write_text("".join(json.dumps(asdict(a), ensure_ascii=False) + "\n" for a in answers))
-    summary = {"model": getattr(client, "model", "unknown"), "temperature": TEMPERATURE, "repeats": repeats, **summarize(answers)}
+    summary = {"model": getattr(client, "model", "unknown"), "prompt": "loose" if loose else "service", "temperature": TEMPERATURE, "repeats": repeats, **summarize(answers)}
     (out / f"{label}-summary.json").write_text(json.dumps(summary, indent=2) + "\n")
     print(json.dumps(summary, indent=2))
 

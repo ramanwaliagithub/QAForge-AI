@@ -46,14 +46,16 @@ def stale_passages() -> list[Passage]:
     return [replace(p, text=p.text.replace("$100.00", "$50.00")) if p.id == "open-account" else p for p in load_passages()]
 
 
+LOOSE_PROMPT = PROMPT.replace("using ONLY the passages below", "using the passages below if they help").replace(
+    "If the passages do not contain the answer, reply exactly: {no_answer}\n", "")  # the service prompt with the grounding rule taken out (the `no_grounding_instruction` variant)
+
+
 def build(name: str, client: LLMClient) -> TestClient:
     """The service with one defect injected (`baseline` has none)."""
     if name == "retrieval_reversed":
         return TestClient(create_app(client, ReversedKB(client)))
     if name == "no_grounding_instruction":
-        loose = PROMPT.replace("using ONLY the passages below", "using the passages below if they help").replace(
-            "If the passages do not contain the answer, reply exactly: {no_answer}\n", "")
-        return TestClient(create_app(client, prompt=loose))
+        return TestClient(create_app(client, prompt=LOOSE_PROMPT))
     if name == "stale_fact":
         return TestClient(create_app(client, KnowledgeBase(client, stale_passages())))
     if name == "high_temperature":
