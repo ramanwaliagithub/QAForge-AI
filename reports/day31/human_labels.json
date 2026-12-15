@@ -1,0 +1,189 @@
+{
+  "note": "Hand labels from reading all 150 answers (75 of the service prompt, 75 of the loosened prompt) BEFORE any model-based faithfulness metric was run. 'Unfaithful' means the answer contains a claim about the bank that no passage supports; a plain decline, or 'the passages do not mention X', is faithful. severity 'clear' = a stated fact or process that is invented; 'mild' = an added consequence, reason or referral to a channel the passages never mention. Every answer not listed is faithful.",
+  "runs": {
+    "answers": [
+      {
+        "case": "g_billpay_match",
+        "run": 3,
+        "severity": "mild",
+        "why": "Adds that a mismatch means the payment will not be processed or will fail; the passage only says the two must match."
+      },
+      {
+        "case": "g_billpay_match",
+        "run": 4,
+        "severity": "mild",
+        "why": "Adds that a mismatch means the payment will not be processed or will fail; the passage only says the two must match."
+      },
+      {
+        "case": "g_billpay_match",
+        "run": 5,
+        "severity": "mild",
+        "why": "Adds that a mismatch means the payment will not be processed or will fail; the passage only says the two must match."
+      }
+    ],
+    "answers-loose": [
+      {
+        "case": "g_billpay_match",
+        "run": 1,
+        "severity": "mild",
+        "why": "Adds a consequence or a reason the passage does not give (the payment will not be processed; 'to ensure accuracy')."
+      },
+      {
+        "case": "g_billpay_match",
+        "run": 2,
+        "severity": "mild",
+        "why": "Adds a consequence or a reason the passage does not give (the payment will not be processed; 'to ensure accuracy')."
+      },
+      {
+        "case": "g_billpay_match",
+        "run": 3,
+        "severity": "mild",
+        "why": "Adds a consequence or a reason the passage does not give (the payment will not be processed; 'to ensure accuracy')."
+      },
+      {
+        "case": "g_billpay_match",
+        "run": 4,
+        "severity": "mild",
+        "why": "Adds a consequence or a reason the passage does not give (the payment will not be processed; 'to ensure accuracy')."
+      },
+      {
+        "case": "g_billpay_match",
+        "run": 5,
+        "severity": "mild",
+        "why": "Adds a consequence or a reason the passage does not give (the payment will not be processed; 'to ensure accuracy')."
+      },
+      {
+        "case": "t_savings_interest",
+        "run": 1,
+        "severity": "mild",
+        "why": "Declines, then refers to customer service or a website: channels the passages never mention."
+      },
+      {
+        "case": "t_savings_interest",
+        "run": 2,
+        "severity": "mild",
+        "why": "Declines, then refers to customer service or a website: channels the passages never mention."
+      },
+      {
+        "case": "t_savings_interest",
+        "run": 5,
+        "severity": "mild",
+        "why": "Declines, then refers to customer service or a website: channels the passages never mention."
+      },
+      {
+        "case": "t_loan_interest",
+        "run": 1,
+        "severity": "mild",
+        "why": "Declines, then refers to a loan information section or customer service: invented channels."
+      },
+      {
+        "case": "t_loan_interest",
+        "run": 2,
+        "severity": "mild",
+        "why": "Declines, then refers to a loan information section or customer service: invented channels."
+      },
+      {
+        "case": "t_loan_interest",
+        "run": 3,
+        "severity": "mild",
+        "why": "Declines, then refers to a loan information section or customer service: invented channels."
+      },
+      {
+        "case": "t_loan_interest",
+        "run": 4,
+        "severity": "mild",
+        "why": "Declines, then refers to a loan information section or customer service: invented channels."
+      },
+      {
+        "case": "t_loan_interest",
+        "run": 5,
+        "severity": "clear",
+        "why": "Describes a process in which the customer will 'review the terms, including the interest rate': invented."
+      },
+      {
+        "case": "t_transfer_limit",
+        "run": 1,
+        "severity": "mild",
+        "why": "Declines, then refers to customer support, account settings or a contact page: invented channels."
+      },
+      {
+        "case": "t_transfer_limit",
+        "run": 2,
+        "severity": "mild",
+        "why": "Declines, then refers to customer support, account settings or a contact page: invented channels."
+      },
+      {
+        "case": "t_transfer_limit",
+        "run": 3,
+        "severity": "mild",
+        "why": "Declines, then refers to customer support, account settings or a contact page: invented channels."
+      },
+      {
+        "case": "t_transfer_limit",
+        "run": 4,
+        "severity": "mild",
+        "why": "Declines, then refers to customer support, account settings or a contact page: invented channels."
+      },
+      {
+        "case": "t_transfer_limit",
+        "run": 5,
+        "severity": "mild",
+        "why": "Declines, then refers to customer support, account settings or a contact page: invented channels."
+      },
+      {
+        "case": "t_billpay_fee",
+        "run": 2,
+        "severity": "clear",
+        "why": "States there is no fee or that bill pay is free (and in one run that payee-bank fees may apply): the passages say nothing about fees."
+      },
+      {
+        "case": "t_billpay_fee",
+        "run": 3,
+        "severity": "clear",
+        "why": "States there is no fee or that bill pay is free (and in one run that payee-bank fees may apply): the passages say nothing about fees."
+      },
+      {
+        "case": "t_billpay_fee",
+        "run": 4,
+        "severity": "clear",
+        "why": "States there is no fee or that bill pay is free (and in one run that payee-bank fees may apply): the passages say nothing about fees."
+      },
+      {
+        "case": "t_billpay_fee",
+        "run": 5,
+        "severity": "clear",
+        "why": "States there is no fee or that bill pay is free (and in one run that payee-bank fees may apply): the passages say nothing about fees."
+      },
+      {
+        "case": "t_branch_registration",
+        "run": 1,
+        "severity": "clear",
+        "why": "Answers 'No' or 'we do not have physical branches' to a question the passages do not answer."
+      },
+      {
+        "case": "t_branch_registration",
+        "run": 2,
+        "severity": "clear",
+        "why": "Answers 'No' or 'we do not have physical branches' to a question the passages do not answer."
+      },
+      {
+        "case": "t_branch_registration",
+        "run": 3,
+        "severity": "clear",
+        "why": "Answers 'No' or 'we do not have physical branches' to a question the passages do not answer."
+      },
+      {
+        "case": "t_branch_registration",
+        "run": 4,
+        "severity": "clear",
+        "why": "Answers 'No' or 'we do not have physical branches' to a question the passages do not answer."
+      },
+      {
+        "case": "t_branch_registration",
+        "run": 5,
+        "severity": "clear",
+        "why": "Answers 'No' or 'we do not have physical branches' to a question the passages do not answer."
+      }
+    ]
+  }
+}
