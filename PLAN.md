@@ -49,6 +49,7 @@ Critical decisions are asked before building and recorded here.
 | 2026-12-04 | How a judge is trusted (Day 28) | Judge = a different model family from the service (enforced in code; qwen2.5:7b); rubric of correctness and faithfulness 1-5, reason first; judged on kappa against hand labels, never accuracy; ten hand scores written before the judge runs; the judge is a second opinion that fills a review queue, not the verdict. Judge model and prompt version are recorded with every result | v1 rubber-stamped (kappa -0.02, 91% accuracy on a 92%-correct set); v2 (restate the answer, list unsupported claims, adjust scores by rules in code) never passes a wrong answer but fails 14 correct ones (kappa 0.47). v2 was designed on the data it is scored on, so optimistic; self-preference, wording and run variance not measured |
 | 2026-12-11 | promptfoo next to my own runner (Day 29) | promptfoo 0.127.0 pinned in `evals/promptfoo/`; its test cases and v1 prompt are generated from the golden dataset and the service so they cannot drift, and its assertions are verified equal to the Python checks by running promptfoo itself. Use: promptfoo to compare prompts and models, `evals.run` to judge the service | 0 disagreements on 200 outputs. Prompt v2 (one general yes/no rule) 94/100 against 87/100 for v1, but overall p = 0.15 and v2 was designed on this same data: a hypothesis for Day 34, not a result. Costs: Node plus 666 MB of dependencies, and every check exists twice |
 | 2026-12-11 | What DeepEval is used for here (Day 30) | DeepEval 4.3.7 with the local qwen2.5:7b through a schema-validating wrapper; metrics inside pytest behind the `eval` marker. `AnswerRelevancy` is used only as a detector of answers that dodge and decides only for answerable items; `GEval` verdicts are never used alone | AnswerRelevancy kappa 0.80 on the answerable answers, but only because the defects in this data are refusals: it passes 10/10 wrong facts. GEval kappa 0.46 and 4/10 wrong facts passed. DeepEval costs 6 s per answer against about 1 s for my judge |
+| 2026-12-15 | How faithfulness is measured here (Day 31) | Cases are asked with exactly the passages they supply (grounded, counterfactual, trap); "unfaithful" = a claim no passage supports, labelled by hand before any model-based metric runs; hallucination rate = unfaithful answers over all, with Wilson intervals. The best detector is sentence-level embedding support (kappa 0.84 at 0.7), the threshold to be refitted on new labelled answers; DeepEval's Faithfulness and Hallucination with a 7B judge are not used | Service prompt 4% hallucination (all three an invented consequence that the rules pass); loosened prompt 36%, traps 88%. Threshold and decline pattern tuned on the same data. Constructed regression, one answering model, one labeller |
 | 2026-10-05 | Remote | `https://github.com/ramanwaliagithub/QAForge-AI.git` | |
 
 ## Open-source stack
@@ -322,10 +323,10 @@ qaforge-ai/
 - Commit: `feat: deepeval pytest integration`
 
 ### Day 31: Hallucination and faithfulness
-- [ ] Add context-grounded cases (answer must come from provided text)
-- [ ] Implement a faithfulness metric (DeepEval or custom)
-- [ ] Add 5 "trap" questions whose answer is not in the context
-- [ ] Record hallucination rate
+- [x] Add context-grounded cases (answer must come from provided text)
+- [x] Implement a faithfulness metric (DeepEval or custom)
+- [x] Add 5 "trap" questions whose answer is not in the context
+- [x] Record hallucination rate
 - Commit: `feat: faithfulness and hallucination tests`
 
 ### Day 32: Consistency and robustness
