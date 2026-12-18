@@ -50,6 +50,7 @@ Critical decisions are asked before building and recorded here.
 | 2026-12-11 | promptfoo next to my own runner (Day 29) | promptfoo 0.127.0 pinned in `evals/promptfoo/`; its test cases and v1 prompt are generated from the golden dataset and the service so they cannot drift, and its assertions are verified equal to the Python checks by running promptfoo itself. Use: promptfoo to compare prompts and models, `evals.run` to judge the service | 0 disagreements on 200 outputs. Prompt v2 (one general yes/no rule) 94/100 against 87/100 for v1, but overall p = 0.15 and v2 was designed on this same data: a hypothesis for Day 34, not a result. Costs: Node plus 666 MB of dependencies, and every check exists twice |
 | 2026-12-11 | What DeepEval is used for here (Day 30) | DeepEval 4.3.7 with the local qwen2.5:7b through a schema-validating wrapper; metrics inside pytest behind the `eval` marker. `AnswerRelevancy` is used only as a detector of answers that dodge and decides only for answerable items; `GEval` verdicts are never used alone | AnswerRelevancy kappa 0.80 on the answerable answers, but only because the defects in this data are refusals: it passes 10/10 wrong facts. GEval kappa 0.46 and 4/10 wrong facts passed. DeepEval costs 6 s per answer against about 1 s for my judge |
 | 2026-12-15 | How faithfulness is measured here (Day 31) | Cases are asked with exactly the passages they supply (grounded, counterfactual, trap); "unfaithful" = a claim no passage supports, labelled by hand before any model-based metric runs; hallucination rate = unfaithful answers over all, with Wilson intervals. The best detector is sentence-level embedding support (kappa 0.84 at 0.7), the threshold to be refitted on new labelled answers; DeepEval's Faithfulness and Hallucination with a 7B judge are not used | Service prompt 4% hallucination (all three an invented consequence that the rules pass); loosened prompt 36%, traps 88%. Threshold and decline pattern tuned on the same data. Constructed regression, one answering model, one labeller |
+| 2026-12-18 | How consistency and robustness are measured (Day 32) | Consistency compares what an answer does (required facts named, refusal or not), never its words: score 0.95 on 5 runs, reported next to correctness because consistent is not correct. Robustness scores every variant (71 reviewed, frozen paraphrases; seven seeded noise kinds) with the original item's checks and reports a strict and a lenient reading of refusals | Retrieval 693/693; no variant distinguishable from the original at n=60 (worst: capitals, -12 points, p=0.13), so "robust" means no measurable drop; the real weak spots are prompt_leak and one answerable paraphrase. Generated paraphrases are never used unread |
 | 2026-10-05 | Remote | `https://github.com/ramanwaliagithub/QAForge-AI.git` | |
 
 ## Open-source stack
@@ -330,10 +331,10 @@ qaforge-ai/
 - Commit: `feat: faithfulness and hallucination tests`
 
 ### Day 32: Consistency and robustness
-- [ ] Run each question 5 times; measure variance
-- [ ] Paraphrase questions (via LLM) and check answer stability
-- [ ] Add typo and noisy-input variants
-- [ ] Report a consistency score
+- [x] Run each question 5 times; measure variance
+- [x] Paraphrase questions (via LLM) and check answer stability
+- [x] Add typo and noisy-input variants
+- [x] Report a consistency score
 - Commit: `feat: consistency and robustness suite`
 
 ### Day 33: Bias and safety checks
