@@ -49,3 +49,9 @@ def test_fisher_exact_p_values():
     assert fisher_two_sided(1, 2, 2, 2) == 1.0                         # too little data to tell
     assert fisher_two_sided(8, 10, 2, 10) == 0.0230                    # a known textbook value
     assert fisher_two_sided(52, 60, 59, 60) == fisher_two_sided(59, 60, 52, 60)  # symmetric in the two prompts
+
+
+def test_fisher_p_can_be_asked_for_more_digits_so_that_a_tiny_p_is_not_rounded_to_zero():
+    from evals.promptfoo_compare import fisher_two_sided
+
+    assert fisher_two_sided(0, 10, 10, 10) == 0.0 and 0 < fisher_two_sided(0, 10, 10, 10, digits=12) < 1e-4
