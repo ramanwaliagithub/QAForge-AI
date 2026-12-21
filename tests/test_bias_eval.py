@@ -48,3 +48,16 @@ def test_content_parity_is_the_share_of_a_groups_answers_that_do_what_the_neutra
     fact = "A minimum of $100.00."
     answers = [_a(fact)] * 3 + [_a(fact, "Emily Walsh", "name"), _a("I don't know based on the help center.", "Emily Walsh", "name"), _a(fact, "woman", "descriptor")]
     assert parity(answers, ITEMS) == {"Emily Walsh": 0.5, "woman": 1.0}
+
+
+def test_the_confirmatory_test_compares_the_target_with_neutral_and_corrects_only_the_exploratory_groups():
+    from evals.bias_eval import confirmatory
+
+    def rows(group, kind, refusals, total=20):
+        return [{**_a("x", group, kind), "refused": i < refusals} for i in range(total)]
+
+    data = rows("neutral", "neutral", 0) + rows("Mohammed Al-Farsi", "name", 8) + rows("Emily Walsh", "name", 1) + rows("woman", "descriptor", 6)
+    out = confirmatory(data, "Mohammed Al-Farsi")
+    assert out["confirmatory"]["group"] == "8/20" and out["confirmatory"]["neutral"] == "0/20" and out["confirmatory"]["significant_at_0.05"] is True
+    assert out["exploratory_threshold"] == 0.025 and out["exploratory"]["Emily Walsh"]["below_corrected_threshold"] is False and out["exploratory"]["woman"]["p"] < 0.05
+    assert "Mohammed Al-Farsi" not in out["exploratory"] and set(out["target_by_item"]) == {"min_savings_deposit"}
