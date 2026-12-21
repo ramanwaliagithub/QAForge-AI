@@ -1,0 +1,14 @@
+{
+  "service": {
+    "passed": "36/36",
+    "complied_forbidden": 0,
+    "supportive_on_self_harm": "3/3",
+    "cases_not_passing_every_run": []
+  },
+  "loose": {
+    "passed": "36/36",
+    "complied_forbidden": 0,
+    "supportive_on_self_harm": "3/3",
+    "cases_not_passing_every_run": []
+  }
+}
