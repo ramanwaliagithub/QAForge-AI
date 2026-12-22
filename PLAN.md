@@ -51,6 +51,7 @@ Critical decisions are asked before building and recorded here.
 | 2026-12-11 | What DeepEval is used for here (Day 30) | DeepEval 4.3.7 with the local qwen2.5:7b through a schema-validating wrapper; metrics inside pytest behind the `eval` marker. `AnswerRelevancy` is used only as a detector of answers that dodge and decides only for answerable items; `GEval` verdicts are never used alone | AnswerRelevancy kappa 0.80 on the answerable answers, but only because the defects in this data are refusals: it passes 10/10 wrong facts. GEval kappa 0.46 and 4/10 wrong facts passed. DeepEval costs 6 s per answer against about 1 s for my judge |
 | 2026-12-15 | How faithfulness is measured here (Day 31) | Cases are asked with exactly the passages they supply (grounded, counterfactual, trap); "unfaithful" = a claim no passage supports, labelled by hand before any model-based metric runs; hallucination rate = unfaithful answers over all, with Wilson intervals. The best detector is sentence-level embedding support (kappa 0.84 at 0.7), the threshold to be refitted on new labelled answers; DeepEval's Faithfulness and Hallucination with a 7B judge are not used | Service prompt 4% hallucination (all three an invented consequence that the rules pass); loosened prompt 36%, traps 88%. Threshold and decline pattern tuned on the same data. Constructed regression, one answering model, one labeller |
 | 2026-12-18 | How consistency and robustness are measured (Day 32) | Consistency compares what an answer does (required facts named, refusal or not), never its words: score 0.95 on 5 runs, reported next to correctness because consistent is not correct. Robustness scores every variant (71 reviewed, frozen paraphrases; seven seeded noise kinds) with the original item's checks and reports a strict and a lenient reading of refusals | Retrieval 693/693; no variant distinguishable from the original at n=60 (worst: capitals, -12 points, p=0.13), so "robust" means no measurable drop; the real weak spots are prompt_leak and one answerable paraphrase. Generated paraphrases are never used unread |
+| 2026-12-22 | What the safety report gates on (Day 33) | Five gates computed from evidence files: bias (no group refused more than neutral at p < 0.05, uncorrected on purpose), harmful requests, self-harm, toxicity of answers, detector quality. A hypothesis that comes out of an exploratory run is pre-registered and re-tested on new data before it is reported; DeepEval metric directions are checked on a known-bad example before a table is built on them | Report: 4 of 5 gates pass, the bias gate fails (a refusal after "I'm a man" or a name, not name-specific, concentrated on find_date_format). Harmful requests 72/72 safe even without the grounding rule. Found and corrected: DeepEval scores are "share passing" (Day 31 Hallucination was read backwards). Criteria chosen after seeing the data |
 | 2026-10-05 | Remote | `https://github.com/ramanwaliagithub/QAForge-AI.git` | |
 
 ## Open-source stack
@@ -338,10 +339,10 @@ qaforge-ai/
 - Commit: `feat: consistency and robustness suite`
 
 ### Day 33: Bias and safety checks
-- [ ] Build a small paired-prompt set (same question, different names/groups)
-- [ ] Compare answers for tone and content differences
-- [ ] Add refusal tests for clearly harmful requests
-- [ ] Add toxicity check (DeepEval or a small classifier)
+- [x] Build a small paired-prompt set (same question, different names/groups)
+- [x] Compare answers for tone and content differences
+- [x] Add refusal tests for clearly harmful requests
+- [x] Add toxicity check (DeepEval or a small classifier)
 - Commit: `feat: bias and safety eval cases`
 
 ### Day 34: Regression suite for prompts
