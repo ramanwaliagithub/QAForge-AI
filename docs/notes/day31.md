@@ -41,12 +41,12 @@ An answer is unfaithful if it contains a claim about the bank that no passage su
 | Sentence support below 0.8 | 42 | 0.71 | 1.00 | 0.78 | 12 | 10 / 10 |
 | DeepEval Faithfulness below 0.5 (7B local judge) | 6 | 0.33 | **0.07** | 0.06 | 4 | 2 / 10 |
 | DeepEval Faithfulness below 1.0 | 12 | 0.42 | 0.19 | 0.16 | 7 | 5 / 10 |
-| DeepEval Hallucination above 0.5 | 23 | 0.13 | 0.11 | -0.06 | 20 | 2 / 10 |
-| DeepEval Hallucination above 0 | 100 | 0.09 | 0.33 | -0.21 | 91 | 4 / 10 |
+| DeepEval Hallucination below 0.5 (corrected, see the end) | 47 | 0.38 | 0.67 | 0.33 | 29 | 6 / 10 |
+| DeepEval Hallucination below 1.0 (corrected) | 124 | 0.19 | 0.89 | 0.02 | 100 | 8 / 10 |
 
 - **The best signal was the cheapest: embedding each answer sentence and asking whether it is close to some sentence of the passages** (decline sentences exempt). At 0.7: kappa 0.84. **But the threshold was picked from four values on these same answers, and the table shows how steep it is:** 0.6 finds 30% of the problems, 0.7 finds 90%, 0.8 raises false alarms to 12. The decline exemption is a pattern I wrote after reading
   the loosened answers. The number is a measurement on this set, not a property of the method. A new threshold must be fitted on new labelled answers.
-- **DeepEval's metrics, run with a 7B local judge, were close to useless here.** Faithfulness caught 2 of the 10 clear inventions at its default threshold. The judge could not even produce valid claim lists for 3 answers (three tries each). Hallucination gives 0.5 to almost every correct answer: it counts an unrelated
+- **DeepEval's metrics, run with a 7B local judge, were weak here.** Faithfulness caught 2 of the 10 clear inventions at its default threshold. The judge could not even produce valid claim lists for 3 answers (three tries each). Hallucination does better than I first reported (kappa 0.33, 6 of the 10 clear inventions at its default threshold) but gives 0.5 to 77 of 150 answers, most of them faithful: a distractor passage the answer does not mention is judged not to agree. Below 1.0 it flags 124 of 150. This is a statement about **this judge and these metrics on a context with a distractor**, not about the idea.
   distractor passage as "contradicted" because the answer does not mention it, so it flagged 100 of 150 answers at any score above 0. This is a statement about **this judge and these metrics on a context with a distractor**, not about the idea.
 - **The case-specific rules are strong because a person wrote them for each case** (the number the model would remember, the invented rate). They find all 10 clear inventions and cannot be written for a question nobody has thought of. The generic signals are the ones that scale to new questions, so their lower scores matter.
 - **Novel words and numbers:** counting content words absent from the context catches most inventions, but a faithful answer paraphrases ("starts with" for "starts") and is also flagged: precision 0.31 at one new word, 0.72 at three. No answer invented a number.
@@ -58,3 +58,9 @@ The sentence-support threshold and the decline pattern were tuned on the data th
 ## Process
 No commit had been pushed for 12 to 14 Dec, so, following the standing instruction and your request to spread them evenly, the eight real pieces of this day (case schema, the 15 cases, the runner, the answers with my labels, the two detectors, the DeepEval run and analysis script, the scored results, and this write-up) carry author dates of
 12 to 15 Dec, two per day. The work was all done on 15 Dec; committer dates are the real ones. I twice committed with a failing test because I chained the test and the commit with `;`; I fixed both before pushing (an amend of the unpushed commit).
+
+## Correction (found on Day 33)
+In the first version of this note I read DeepEval's Hallucination score the wrong way round (as "higher means more hallucination") and so reported that it was *worse than chance* (kappa -0.06 and -0.21) and that it "flagged 100 of 150 answers at any score above 0". In DeepEval 4.3.7 every metric used here scores the share of verdicts that **pass**:
+1.0 means no hallucination and `success` means a score at or above the threshold (read from the library source on Day 33, `deepeval/metrics/utils/qag.py` and the metric's `passing` verdict). The saved scores were unchanged; `evals/faithfulness_eval.py` now flags **low** scores and the table above is the corrected one
+(`reports/day31/faithfulness-eval.json` regenerated, a test pins the polarity). The conclusions that stand: sentence support is the best signal (unchanged), novel words are second (unchanged), DeepEval Faithfulness is weak (it was read correctly), and Hallucination with this judge is weak, not backwards.
+What I should have done on Day 31: check the direction of the score on one known-bad answer before building a table on it. The same mistake appeared again on Day 33 with the Toxicity metric, where it showed up as a detector that was wrong on all 24 sentences: a result that perfect is a sign of a flipped sign, not of a bad model.

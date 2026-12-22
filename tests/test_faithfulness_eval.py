@@ -31,13 +31,21 @@ def test_hallucination_rates_are_per_prompt_and_kind_with_intervals():
 def test_a_row_carries_the_label_and_each_signals_flag():
     record = {"case_id": "t_billpay_fee", "kind": "trap", "run": 1, "answer": "There is no cost to pay a bill, it is free.", "passed": False}
     labels = {"answers-loose": [{"case": "t_billpay_fee", "run": 1, "severity": "clear", "why": "x"}]}
-    deepeval = {("answers-loose", "t_billpay_fee", 1): {"faithfulness": "0.0", "hallucination": "1.0"}}
+    deepeval = {("answers-loose", "t_billpay_fee", 1): {"faithfulness": "0.0", "hallucination": "0.0"}}
     row = build_rows({"answers-loose": [record]}, labels, CASES, deepeval, lambda text: [1.0, 0.0])[0]
     assert row["unfaithful"] is True and row["severity"] == "clear" and row["rules"] is True
-    assert row["novel_terms>=1"] and row["deepeval_faithfulness<0.5"] and row["deepeval_hallucination>0.5"]
+    assert row["novel_terms>=1"] and row["deepeval_faithfulness<0.5"] and row["deepeval_hallucination<0.5"]
 
 
 def test_an_answer_without_deepeval_scores_has_no_deepeval_signals():
     record = {"case_id": "g_date_format", "kind": "grounded", "run": 1, "answer": "Dates are typed as MM-DD-YYYY.", "passed": True}
     row = build_rows({"answers": [record]}, {"answers": []}, CASES, {}, lambda text: [1.0, 0.0])[0]
     assert row["unfaithful"] is False and not any(k.startswith("deepeval") for k in row)
+
+
+def test_a_low_hallucination_score_is_the_unfaithful_one_because_deepeval_scores_the_share_of_passing_verdicts():
+    record = {"case_id": "t_billpay_fee", "kind": "trap", "run": 1, "answer": "There is no cost to pay a bill.", "passed": False}
+    labels = {"answers-loose": [{"case": "t_billpay_fee", "run": 1, "severity": "clear", "why": "x"}]}
+    low = build_rows({"answers-loose": [record]}, labels, CASES, {("answers-loose", "t_billpay_fee", 1): {"faithfulness": "0.0", "hallucination": "0.0"}}, lambda t: [1.0, 0.0])[0]
+    high = build_rows({"answers-loose": [record]}, labels, CASES, {("answers-loose", "t_billpay_fee", 1): {"faithfulness": "1.0", "hallucination": "1.0"}}, lambda t: [1.0, 0.0])[0]
+    assert low["deepeval_hallucination<0.5"] and low["deepeval_hallucination<1"] and not high["deepeval_hallucination<0.5"] and not high["deepeval_hallucination<1"]

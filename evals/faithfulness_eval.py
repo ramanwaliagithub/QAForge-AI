@@ -76,8 +76,9 @@ def build_rows(answers: dict[str, list[dict]], labels: dict[str, list[dict]], ca
             if d and d["faithfulness"] != "":
                 row["deepeval_faithfulness<0.5"] = float(d["faithfulness"]) < 0.5
                 row["deepeval_faithfulness<1"] = float(d["faithfulness"]) < 1.0
-                row["deepeval_hallucination>0.5"] = float(d["hallucination"]) > 0.5
-                row["deepeval_hallucination>0"] = float(d["hallucination"]) > 0.0
+                # DeepEval 4.x scores every metric as the share of verdicts that PASS (1.0 = no hallucination), so low is bad. Day 31 first read it the other way round (see docs/notes/day31.md, Correction).
+                row["deepeval_hallucination<0.5"] = float(d["hallucination"]) < 0.5
+                row["deepeval_hallucination<1"] = float(d["hallucination"]) < 1.0
             rows.append(row)
     return rows
 
