@@ -28,7 +28,7 @@ def wilson(passed: int, n: int, z: float = 1.96) -> tuple[float, float]:
     return round((centre - spread) / denominator * 100, 1), round((centre + spread) / denominator * 100, 1)
 
 
-def fisher_two_sided(pass_a: int, n_a: int, pass_b: int, n_b: int) -> float:
+def fisher_two_sided(pass_a: int, n_a: int, pass_b: int, n_b: int, digits: int = 4) -> float:
     """Exact two-sided p-value (Fisher) for 'these two pass rates differ': how often a split at least this lopsided would arise if both prompts had the same true rate."""
     total_pass, total = pass_a + pass_b, n_a + n_b
 
@@ -36,7 +36,7 @@ def fisher_two_sided(pass_a: int, n_a: int, pass_b: int, n_b: int) -> float:
         return comb(n_a, k) * comb(n_b, total_pass - k) / comb(total, total_pass)
 
     observed = prob(pass_a)
-    return round(sum(prob(k) for k in range(max(0, total_pass - n_b), min(n_a, total_pass) + 1) if prob(k) <= observed + 1e-12), 4)
+    return round(sum(prob(k) for k in range(max(0, total_pass - n_b), min(n_a, total_pass) + 1) if prob(k) <= observed + 1e-12), digits)
 
 
 def python_verdict(item: GoldenItem, output: str) -> bool:
