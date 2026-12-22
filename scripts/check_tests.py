@@ -1,6 +1,6 @@
 """Custom quality gate for tests, written for what AI-generated tests get wrong and linters do not look for.
 
-    uv run python -m scripts.check_tests [files or folders]      (default: framework, tests, ai_testgen/generated)
+    uv run python -m scripts.check_tests [files or folders]      (default: framework, tests, ai_testgen/generated, evals, rag_app, scripts)
 
 Rules (ids are stable; a finding prints as `path:line: QF00N message`):
   QF001  a fixed wait: `time.sleep`, `sleep`, `wait_for_timeout`                      (CLAUDE.md T2)
@@ -20,7 +20,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_TARGETS = ("framework", "tests", "ai_testgen/generated")
+DEFAULT_TARGETS = ("framework", "tests", "ai_testgen/generated", "evals", "rag_app", "scripts")
 # Deliberately broken tests that exist to fail (healing samples): they act, they do not assert, and pytest never collects them.
 EXCLUDED = ("framework/healing/sample_tests",)
 SLEEPS = {"sleep", "wait_for_timeout"}

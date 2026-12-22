@@ -1,7 +1,7 @@
 """The custom quality gate (scripts/check_tests.py): each rule catches what it names, lets good code through, and the repository is clean."""
 import pytest
 
-from scripts.check_tests import check_paths, check_source
+from scripts.check_tests import DEFAULT_TARGETS, check_paths, check_source
 
 HEAD = "from playwright.sync_api import expect\n\n\n"
 
@@ -66,7 +66,7 @@ def test_findings_say_where_and_what():
 
 
 def test_the_repository_passes_its_own_gate():
-    findings = check_paths(["framework", "tests", "ai_testgen/generated"])
+    findings = check_paths(list(DEFAULT_TARGETS))
     assert not findings, "\n".join(map(str, findings))
 
 
@@ -76,3 +76,18 @@ def test_the_gate_reads_the_generated_tests():
 
     names = {path.name for path in _files(["ai_testgen/generated"])}
     assert any(name.startswith("test_bill_pay") for name in names) and len(names) >= 10
+
+
+def test_the_gate_covers_every_folder_that_holds_our_python_code():
+    """The gate once covered three folders while evals/, rag_app/ and scripts/ grew; a new source folder must be added here and to the pre-commit hook."""
+    assert {"framework", "tests", "evals", "rag_app", "scripts", "ai_testgen/generated"} <= set(DEFAULT_TARGETS)
+
+
+def test_the_pre_commit_hook_runs_the_gate_on_the_same_folders():
+    import re
+    from pathlib import Path
+
+    config = (Path(__file__).resolve().parent.parent / ".pre-commit-config.yaml").read_text()
+    pattern = re.search(r"files: (\^\([^)]*\)/)", config).group(1)
+    for folder in DEFAULT_TARGETS:
+        assert re.match(pattern, f"{folder}/x.py"), folder

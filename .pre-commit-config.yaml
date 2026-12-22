@@ -19,7 +19,7 @@ repos:
         entry: uv run python -m scripts.check_tests
         language: system
         types: [python]
-        files: ^(framework|tests|ai_testgen/generated)/
+        files: ^(framework|tests|evals|rag_app|scripts|ai_testgen/generated)/
       - id: no-merge-markers
         name: no conflict markers or leftover debug breakpoints
         entry: '^(<<<<<<< |>>>>>>> |\s*(breakpoint\(\)|import pdb))'
